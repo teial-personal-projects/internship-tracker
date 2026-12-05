@@ -19,8 +19,8 @@ describe('PlaybookPage', () => {
     expect(markup).toContain('Before you apply');
     expect(markup).toContain('Day 0');
     expect(markup).toContain('Day 4-5');
-    expect(markup).toContain('the cover letter differentiator');
-    expect(markup).toContain('Double-down target');
+    expect(markup).toContain('Cover letter rules');
+    expect(markup).toContain('Email target rules');
     expect(markup).not.toContain('type="checkbox"');
   });
 });

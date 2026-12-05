@@ -2,6 +2,7 @@ import { useState } from 'react';
 import * as AlertDialog from '@radix-ui/react-alert-dialog';
 import type { Application } from '@shared/schemas';
 import { StatusBadge } from './StatusBadge';
+import { ApplicationLinks } from './applications/ApplicationLinks';
 import { TrashIcon } from './icons/TrashIcon';
 import { Spinner } from './Spinner';
 import { formatDate } from '@/lib/dateUtils';
@@ -70,6 +71,7 @@ function ApplicationCard({
           <p className="text-xs truncate" style={{ color: 'var(--ink-3)' }}>
             {app.title}{app.pay ? ` · ${app.pay}` : ''}
           </p>
+          <ApplicationLinks app={app} />
         </div>
         <StatusBadge status={app.status} />
       </div>

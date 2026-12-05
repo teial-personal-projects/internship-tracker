@@ -13,6 +13,7 @@ const application: Application = {
   location: 'Pasadena, CA',
   job_link: null,
   app_link: null,
+  job_req_id: null,
   status: 'applied',
   application_type: 'referral',
   source: 'manual',
@@ -28,6 +29,29 @@ const application: Application = {
 };
 
 describe('Applications grid view preservation', () => {
+  it.each([
+    ['https://example.com/job', null, true, false],
+    ['https://example.com/job', 'https://example.com/apply', true, true],
+    ['https://example.com/job', ' https://example.com/job ', true, false],
+    [null, 'https://example.com/apply', false, true],
+    [null, null, false, false],
+  ])('renders posting %s and application %s when available and distinct', (job_link, app_link, posting, apply) => {
+    const markup = renderToStaticMarkup(
+      <ApplicationsTable
+        applications={[{ ...application, job_link, app_link }]}
+        sort="added_desc"
+        onSort={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        deletingId={null}
+      />,
+    );
+    expect(markup.includes('View posting')).toBe(posting);
+    expect(markup.includes('Application site')).toBe(apply);
+    expect(markup.match(/target="_blank" rel="noopener noreferrer"/g) ?? [])
+      .toHaveLength(Number(posting) + Number(apply));
+  });
+
   it('renders the desktop table with sortable data headers and row actions', () => {
     const markup = renderToStaticMarkup(
       <ApplicationsTable

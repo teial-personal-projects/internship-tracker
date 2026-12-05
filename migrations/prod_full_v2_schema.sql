@@ -189,6 +189,7 @@ CREATE TABLE IF NOT EXISTS applications (
   location         TEXT CHECK (char_length(location) <= 200),
   job_link         TEXT CHECK (job_link IS NULL OR job_link LIKE 'http%'),
   app_link         TEXT CHECK (app_link IS NULL OR app_link LIKE 'http%'),
+  job_req_id       TEXT CHECK (job_req_id IS NULL OR char_length(job_req_id) <= 25),
   status           application_status_enum NOT NULL DEFAULT 'not_started',
   application_type application_type_enum NOT NULL DEFAULT 'cold_strategic',
   checklist_state  JSONB NOT NULL DEFAULT '{}',
