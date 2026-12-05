@@ -45,6 +45,9 @@ export function ApplicationRow({
               <p className="mt-0.5 truncate text-xs" style={{ color: 'var(--ink-3)' }}>
                 {app.title}
               </p>
+              {app.job_req_id && (
+                <p className="mt-0.5 break-all text-xs text-[var(--ink-3)]">Job Rec: {app.job_req_id}</p>
+              )}
               <ApplicationLinks app={app} />
             </div>
           </div>

@@ -55,7 +55,7 @@ describe('Applications grid view preservation', () => {
   it('renders the desktop table with sortable data headers and row actions', () => {
     const markup = renderToStaticMarkup(
       <ApplicationsTable
-        applications={[application]}
+        applications={[{ ...application, job_req_id: 'REQ-123' }]}
         sort="added_desc"
         onSort={vi.fn()}
         onEdit={vi.fn()}
@@ -73,7 +73,7 @@ describe('Applications grid view preservation', () => {
     expect(markup).toContain('aria-sort="descending"');
     expect(markup).toContain('var(--accent-tint)');
     expect(markup).toContain('Acme Robotics');
-    expect(markup).toContain('Controls Engineering Intern');
+    expect(markup).toMatch(/Controls Engineering Intern<\/p><p[^>]*>Job Rec: REQ-123<\/p>/);
     expect(markup).toContain('Edit');
     expect(markup).toContain('aria-label="Delete"');
   });
