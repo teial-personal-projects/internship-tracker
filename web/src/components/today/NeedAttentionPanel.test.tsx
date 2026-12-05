@@ -12,6 +12,7 @@ const application: Application = {
   location: 'Pasadena, CA',
   job_link: null,
   app_link: null,
+  job_req_id: null,
   status: 'applied',
   application_type: 'referral',
   source: 'manual',

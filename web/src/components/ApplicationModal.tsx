@@ -1,5 +1,6 @@
 import * as AlertDialog from '@radix-ui/react-alert-dialog';
 import * as Dialog from '@radix-ui/react-dialog';
+import { ExternalLink } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Spinner } from './Spinner';
@@ -7,6 +8,7 @@ import type { Application, ApplicationStatus, ApplicationType } from '@shared/sc
 import {
   MAX_COMPANY_LENGTH, MAX_TITLE_LENGTH, MAX_INDUSTRY_LENGTH,
   MAX_LOCATION_LENGTH, MAX_PAY_LENGTH, MAX_NOTES_LENGTH,
+  MAX_JOB_REQ_ID_LENGTH,
 } from '@shared/constants';
 import { ApplicationInterviewLog } from '@/components/applications/ApplicationInterviewLog';
 import {
@@ -17,6 +19,7 @@ import {
 } from '@/hooks/useApplications';
 import { STATUS_LABELS, APPLICATION_TYPE_LABELS } from '@/theme';
 import { todayStr } from '@/lib/dateUtils';
+import { getExternalUrl } from '@/lib/externalUrl';
 
 const TODAY = todayStr();
 
@@ -34,6 +37,7 @@ export type ApplicationFormValues = {
   industry?: string;
   location?: string;
   pay?: string;
+  job_req_id?: string;
   status: ApplicationStatus;
   application_type?: ApplicationType | '';
   added: string;
@@ -71,9 +75,11 @@ export function ApplicationModal({ isOpen, onClose, onSubmit, isLoading, default
   const createInterview = useCreateApplicationInterview(applicationId);
   const updateInterview = useUpdateApplicationInterview(applicationId);
   const deleteInterview = useDeleteApplicationInterview(applicationId);
-  const { register, handleSubmit, formState: { errors, isDirty }, reset } = useForm<ApplicationFormValues>({
+  const { register, handleSubmit, formState: { errors, isDirty }, reset, watch } = useForm<ApplicationFormValues>({
     defaultValues: { added: TODAY, status: 'not_started', application_type: 'cold_strategic', ...defaultValues } as Partial<ApplicationFormValues>,
   });
+  const jobLink = getExternalUrl(watch('job_link'));
+  const applicationLink = getExternalUrl(watch('app_link'));
 
   useEffect(() => {
     if (isOpen) {
@@ -147,6 +153,12 @@ export function ApplicationModal({ isOpen, onClose, onSubmit, isLoading, default
                 </div>
               </div>
 
+              <div>
+                <label className="field-label">Job Req ID</label>
+                <input maxLength={MAX_JOB_REQ_ID_LENGTH} className="field-input" {...register('job_req_id', { maxLength: { value: MAX_JOB_REQ_ID_LENGTH, message: `Max ${MAX_JOB_REQ_ID_LENGTH} chars` } })} />
+                {errors.job_req_id && <p className="mt-1 text-xs text-red-600">{errors.job_req_id.message}</p>}
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="field-label">Status</label>
@@ -183,11 +195,25 @@ export function ApplicationModal({ isOpen, onClose, onSubmit, isLoading, default
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="field-label">Job Link</label>
+                  <div className="flex items-center justify-between gap-3">
+                    <label className="field-label">Job Link</label>
+                    {applicationId && jobLink && (
+                      <a href={jobLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold hover:underline" style={{ color: 'var(--accent)' }} aria-label="Open job posting">
+                        Open <ExternalLink size={13} aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
                   <input type="url" className="field-input" placeholder="https://" {...register('job_link')} />
                 </div>
                 <div>
-                  <label className="field-label">Application Link</label>
+                  <div className="flex items-center justify-between gap-3">
+                    <label className="field-label">Application Link</label>
+                    {applicationId && applicationLink && (
+                      <a href={applicationLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold hover:underline" style={{ color: 'var(--accent)' }} aria-label="Open application link">
+                        Open <ExternalLink size={13} aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
                   <input type="url" className="field-input" placeholder="https://" {...register('app_link')} />
                 </div>
               </div>

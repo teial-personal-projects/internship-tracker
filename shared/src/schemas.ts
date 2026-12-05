@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   MAX_COMPANY_LENGTH, MAX_TITLE_LENGTH, MAX_INDUSTRY_LENGTH,
   MAX_LOCATION_LENGTH, MAX_CONFERENCE_LENGTH, MAX_PAY_LENGTH,
+  MAX_JOB_REQ_ID_LENGTH,
   MAX_NOTES_LENGTH, MAX_URL_LENGTH, MAX_MAJOR_LENGTH,
   MAX_COVER_LETTER_LENGTH, MAX_FIRST_NAME_LENGTH, MAX_LAST_NAME_LENGTH,
   MAX_EMAIL_LENGTH, MAX_PHONE_LENGTH, MAX_AGENCY_LENGTH,
@@ -213,6 +214,7 @@ export const CreateApplicationSchema = z.object({
   cover_letter: z.string().max(MAX_COVER_LETTER_LENGTH).nullable().optional(),
   notes: z.string().max(MAX_NOTES_LENGTH).nullable().optional(),
   pay: z.string().max(MAX_PAY_LENGTH).nullable().optional(),
+  job_req_id: z.string().max(MAX_JOB_REQ_ID_LENGTH).nullable().optional(),
   added: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Must be YYYY-MM-DD')
@@ -436,6 +438,7 @@ export const ApplicationSchema = z.object({
   cover_letter: z.string().max(MAX_COVER_LETTER_LENGTH).nullable(),
   notes: z.string().max(MAX_NOTES_LENGTH).nullable(),
   pay: z.string().max(MAX_PAY_LENGTH).nullable(),
+  job_req_id: z.string().max(MAX_JOB_REQ_ID_LENGTH).nullable(),
   added: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   applied_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
   deadline: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),

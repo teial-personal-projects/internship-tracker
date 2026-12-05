@@ -130,6 +130,7 @@ The `applications` table is the V2 replacement for `jobs`.
 | `location` | TEXT | Nullable, max 200 |
 | `job_link` | TEXT | Nullable URL |
 | `app_link` | TEXT | Nullable URL |
+| `job_req_id` | TEXT | Nullable, max 25 |
 | `status` | `application_status_enum` | Current pipeline status |
 | `application_type` | `application_type_enum` | Nullable |
 | `checklist_state` | JSONB | 18-step checklist state |

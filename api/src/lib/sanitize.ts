@@ -24,6 +24,7 @@ const APPLICATION_TEXT_FIELDS = [
   'industry',
   'location',
   'pay',
+  'job_req_id',
   'notes',
 ];
 

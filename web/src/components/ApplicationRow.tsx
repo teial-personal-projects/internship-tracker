@@ -2,6 +2,7 @@ import { useState } from 'react';
 import * as AlertDialog from '@radix-ui/react-alert-dialog';
 import type { Application } from '@shared/schemas';
 import { StatusBadge } from './StatusBadge';
+import { ApplicationLinks } from './applications/ApplicationLinks';
 import { TrashIcon } from './icons/TrashIcon';
 import { Spinner } from './Spinner';
 import { formatDate } from '@/lib/dateUtils';
@@ -44,6 +45,7 @@ export function ApplicationRow({
               <p className="mt-0.5 truncate text-xs" style={{ color: 'var(--ink-3)' }}>
                 {app.title}
               </p>
+              <ApplicationLinks app={app} />
             </div>
           </div>
         </td>
