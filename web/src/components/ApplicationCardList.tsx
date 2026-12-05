@@ -71,6 +71,9 @@ function ApplicationCard({
           <p className="text-xs truncate" style={{ color: 'var(--ink-3)' }}>
             {app.title}{app.pay ? ` · ${app.pay}` : ''}
           </p>
+          {app.job_req_id && (
+            <p className="mt-0.5 break-all text-xs text-[var(--ink-3)]">Job Rec: {app.job_req_id}</p>
+          )}
           <ApplicationLinks app={app} />
         </div>
         <StatusBadge status={app.status} />
