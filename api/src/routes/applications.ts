@@ -195,10 +195,10 @@ router.get('/activity', requireAuth, async (req: Request, res, next) => {
 });
 
 // GET /api/applications/:id/events
-router.get('/:id/events', requireAuth, async (req: Request, res, next) => {
+router.get('/:id/events', requireAuth, async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id } = req.params;
 
     const ownership = await verifyApplicationOwnership(db, id, user.id);
@@ -225,10 +225,10 @@ router.get('/:id/events', requireAuth, async (req: Request, res, next) => {
 });
 
 // POST /api/applications/:id/events
-router.post('/:id/events', requireAuth, validateBody(CreateApplicationEventSchema), async (req: Request, res, next) => {
+router.post('/:id/events', requireAuth, validateBody(CreateApplicationEventSchema), async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id } = req.params;
 
     const ownership = await verifyApplicationOwnership(db, id, user.id);
@@ -282,10 +282,10 @@ router.post('/:id/events', requireAuth, validateBody(CreateApplicationEventSchem
 });
 
 // GET /api/applications/:id/contacts
-router.get('/:id/contacts', requireAuth, async (req: Request, res, next) => {
+router.get('/:id/contacts', requireAuth, async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id } = req.params;
 
     const ownership = await verifyApplicationOwnership(db, id, user.id);
@@ -312,10 +312,10 @@ router.get('/:id/contacts', requireAuth, async (req: Request, res, next) => {
 });
 
 // GET /api/applications/:id/interviews
-router.get('/:id/interviews', requireAuth, async (req: Request, res, next) => {
+router.get('/:id/interviews', requireAuth, async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id } = req.params;
 
     const ownership = await verifyApplicationOwnership(db, id, user.id);
@@ -343,10 +343,10 @@ router.get('/:id/interviews', requireAuth, async (req: Request, res, next) => {
 });
 
 // POST /api/applications/:id/interviews
-router.post('/:id/interviews', requireAuth, validateBody(CreateScopedInterviewSchema), async (req: Request, res, next) => {
+router.post('/:id/interviews', requireAuth, validateBody(CreateScopedInterviewSchema), async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id } = req.params;
 
     const ownership = await verifyApplicationOwnership(db, id, user.id);
@@ -379,10 +379,10 @@ router.post('/:id/interviews', requireAuth, validateBody(CreateScopedInterviewSc
 });
 
 // PATCH /api/applications/:id/interviews/:interviewId
-router.patch('/:id/interviews/:interviewId', requireAuth, validateBody(UpdateScopedInterviewSchema), async (req: Request, res, next) => {
+router.patch('/:id/interviews/:interviewId', requireAuth, validateBody(UpdateScopedInterviewSchema), async (req: Request<{ id: string; interviewId: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id, interviewId } = req.params;
 
     const ownership = await verifyApplicationOwnership(db, id, user.id);
@@ -416,10 +416,10 @@ router.patch('/:id/interviews/:interviewId', requireAuth, validateBody(UpdateSco
 });
 
 // DELETE /api/applications/:id/interviews/:interviewId
-router.delete('/:id/interviews/:interviewId', requireAuth, async (req: Request, res, next) => {
+router.delete('/:id/interviews/:interviewId', requireAuth, async (req: Request<{ id: string; interviewId: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id, interviewId } = req.params;
 
     const ownership = await verifyApplicationOwnership(db, id, user.id);
@@ -447,12 +447,12 @@ router.delete('/:id/interviews/:interviewId', requireAuth, async (req: Request, 
 });
 
 // POST /api/applications/:id/contacts
-router.post('/:id/contacts', requireAuth, async (req: Request, res, next) => {
+router.post('/:id/contacts', requireAuth, async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id } = req.params;
-    const contactId = (req.body as { contact_id?: string }).contact_id;
+    const contactId = (req.body as { contact_id?: string } | undefined)?.contact_id;
 
     if (!contactId) {
       res.status(400).json({ error: 'contact_id is required' });
@@ -499,10 +499,10 @@ router.post('/:id/contacts', requireAuth, async (req: Request, res, next) => {
 });
 
 // DELETE /api/applications/:id/contacts/:cid
-router.delete('/:id/contacts/:cid', requireAuth, async (req: Request, res, next) => {
+router.delete('/:id/contacts/:cid', requireAuth, async (req: Request<{ id: string; cid: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id, cid } = req.params;
 
     const ownership = await verifyApplicationOwnership(db, id, user.id);
@@ -530,7 +530,7 @@ router.delete('/:id/contacts/:cid', requireAuth, async (req: Request, res, next)
 });
 
 // GET /api/applications/:id
-router.get('/:id', requireAuth, async (req: Request, res, next) => {
+router.get('/:id', requireAuth, async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
     const { id } = req.params;
@@ -556,7 +556,7 @@ router.get('/:id', requireAuth, async (req: Request, res, next) => {
 });
 
 // PATCH /api/applications/:id
-router.patch('/:id', requireAuth, validateBody(UpdateApplicationSchema), async (req: Request, res, next) => {
+router.patch('/:id', requireAuth, validateBody(UpdateApplicationSchema), async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
     const { id } = req.params;
@@ -588,7 +588,7 @@ router.patch('/:id', requireAuth, validateBody(UpdateApplicationSchema), async (
 });
 
 // DELETE /api/applications/:id
-router.delete('/:id', requireAuth, async (req: Request, res, next) => {
+router.delete('/:id', requireAuth, async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
     const { id } = req.params;

@@ -111,6 +111,7 @@ export function ApplicationModal({ isOpen, onClose, onSubmit, isLoading, default
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40" />
         <Dialog.Content className="app-modal-content">
+          <Dialog.Description className="sr-only">Manage application details and tracking information.</Dialog.Description>
           <div className="px-6 py-4 flex items-center justify-between border-b" style={{ background: 'var(--soft)', borderColor: 'var(--line)' }}>
             <Dialog.Title className="text-base font-bold" style={{ color: 'var(--ink)' }}>
               {title}

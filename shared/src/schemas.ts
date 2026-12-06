@@ -11,6 +11,13 @@ import {
   MAX_INTERVIEWER_NAMES_LENGTH,
 } from './constants';
 
+// Keep enum members explicit in declarations emitted for workspace consumers.
+function stringEnum<const Values extends readonly string[]>(
+  values: Values,
+): z.ZodEnum<{ [Value in Values[number]]: Value }> {
+  return z.enum(values);
+}
+
 const minYearValues = [
   'freshman',
   'sophomore',
@@ -33,8 +40,8 @@ const jobStatusValues = [
   'other',
 ] as const;
 
-export const MinYearSchema = z.enum(minYearValues);
-export const JobStatusSchema = z.enum(jobStatusValues);
+export const MinYearSchema = stringEnum(minYearValues);
+export const JobStatusSchema = stringEnum(jobStatusValues);
 
 const dateOrEmpty = z.preprocess(
   v => (v === '' ? null : v),
@@ -76,7 +83,11 @@ export const CreateJobSchema = z.object({
   deadline: dateOrEmpty,
 });
 
-export const UpdateJobSchema = CreateJobSchema.partial();
+export const UpdateJobSchema = CreateJobSchema.partial().extend({
+  status: CreateJobSchema.shape.status.unwrap().optional(),
+  review: CreateJobSchema.shape.review.unwrap().optional(),
+  added: CreateJobSchema.shape.added.unwrap().optional(),
+});
 
 export const UpdateProfileSchema = z.object({
   major: z.string().max(MAX_MAJOR_LENGTH).nullable().optional(),
@@ -93,32 +104,32 @@ export type UpdateProfileSchemaType = z.infer<typeof UpdateProfileSchema>;
 // V2 Enum Schemas
 // ============================================================
 
-export const ApplicationStatusSchema = z.enum([
+export const ApplicationStatusSchema = stringEnum([
   'not_started', 'in_progress', 'applied', 'interviewing', 'offered', 'rejected', 'archive',
 ]);
 
-export const ApplicationTypeSchema = z.enum([
+export const ApplicationTypeSchema = stringEnum([
   'cold_strategic', 'recruiter_assisted', 'referral', 'posse_portal', 'other',
 ]);
 
-export const ApplicationSourceSchema = z.enum([
+export const ApplicationSourceSchema = stringEnum([
   'manual', 'imported', 'watchlist', 'radar',
 ]);
 
-export const ContactTypeSchema = z.enum([
+export const ContactTypeSchema = stringEnum([
   'company_contact', 'recruiter', 'other',
 ]);
 
-export const OutreachStatusSchema = z.enum([
+export const OutreachStatusSchema = stringEnum([
   'not_contacted', 'applied_msg_sent', 'double_down_sent',
   'follow_up_sent', 'replied', 'no_response',
 ]);
 
-export const RecruiterStatusSchema = z.enum([
+export const RecruiterStatusSchema = stringEnum([
   'active', 'inactive', 'follow_up_needed',
 ]);
 
-export const InterviewTypeSchema = z.enum([
+export const InterviewTypeSchema = stringEnum([
   'phone_screen',
   'technical',
   'on_site',
@@ -132,64 +143,64 @@ export const InterviewTypeSchema = z.enum([
   'final',
 ]);
 
-export const InterviewStatusSchema = z.enum([
+export const InterviewStatusSchema = stringEnum([
   'scheduled', 'completed', 'cancelled',
 ]);
 
-export const InterviewOutcomeSchema = z.enum([
+export const InterviewOutcomeSchema = stringEnum([
   'passed', 'rejected', 'withdrawn', 'no_decision_yet',
 ]);
 
-export const TaskCategorySchema = z.enum([
+export const TaskCategorySchema = stringEnum([
   'application', 'outreach', 'research', 'interview_prep', 'recruiter', 'other',
 ]);
 
-export const TaskPrioritySchema = z.enum(['high', 'medium', 'low']);
+export const TaskPrioritySchema = stringEnum(['high', 'medium', 'low']);
 
-export const TaskStatusSchema = z.enum(['open', 'complete', 'skipped']);
+export const TaskStatusSchema = stringEnum(['open', 'complete', 'skipped']);
 
-export const ContactInteractionTypeSchema = z.enum([
+export const ContactInteractionTypeSchema = stringEnum([
   'application_message', 'double_down', 'follow_up', 'reply_received',
   'phone_screen_confirmed', 'initial_contact', 'role_discussion',
   'resume_submitted', 'role_update', 'feedback_received', 'note',
 ]);
 
-export const ContactTemplateTypeSchema = z.enum([
+export const ContactTemplateTypeSchema = stringEnum([
   'email_format', 'resume_version', 'intro_pitch', 'cover_letter', 'other',
 ]);
 
-export const PreferredContactMethodSchema = z.enum([
+export const PreferredContactMethodSchema = stringEnum([
   'email', 'linkedin', 'phone', 'text',
 ]);
 
-export const HowFoundSchema = z.enum([
+export const HowFoundSchema = stringEnum([
   'linkedin', 'company_site', 'referral', 'other',
 ]);
 
-export const NotificationTypeSchema = z.enum([
+export const NotificationTypeSchema = stringEnum([
   'overdue_task', 'upcoming_interview', 'follow_up_due', 'recruiter_no_response',
 ]);
 
-export const ApplicationEventTypeSchema = z.enum([
+export const ApplicationEventTypeSchema = stringEnum([
   'status_change', 'company_reached_out', 'info_requested',
   'document_submitted', 'offer_received', 'interview_scheduled',
   'rejection', 'note',
 ]);
 
-export const AtsTypeSchema = z.enum([
+export const AtsTypeSchema = stringEnum([
   'greenhouse', 'lever', 'ashby', 'smartrecruiters', 'pinpoint',
   'welcomekit', 'custom',
 ]);
 
-export const PostingStatusSchema = z.enum([
+export const PostingStatusSchema = stringEnum([
   'new', 'seen', 'dismissed', 'promoted',
 ]);
 
-export const SourceTierSchema = z.enum([
+export const SourceTierSchema = stringEnum([
   'direct_ats', 'curated_board', 'aggregator',
 ]);
 
-export const PostingValidityStatusSchema = z.enum([
+export const PostingValidityStatusSchema = stringEnum([
   'unchecked', 'live', 'closed', 'not_found', 'stale', 'error',
 ]);
 
@@ -210,7 +221,7 @@ export const CreateApplicationSchema = z.object({
     ApplicationTypeSchema.default('cold_strategic'),
   ),
   source: ApplicationSourceSchema.default('manual'),
-  source_metadata: z.record(z.unknown()).default({}),
+  source_metadata: z.record(z.string(), z.unknown()).default({}),
   cover_letter: z.string().max(MAX_COVER_LETTER_LENGTH).nullable().optional(),
   notes: z.string().max(MAX_NOTES_LENGTH).nullable().optional(),
   pay: z.string().max(MAX_PAY_LENGTH).nullable().optional(),
@@ -223,10 +234,19 @@ export const CreateApplicationSchema = z.object({
   deadline: dateOrEmpty,
 });
 
-export const UpdateApplicationSchema = CreateApplicationSchema.partial();
+export const UpdateApplicationSchema = CreateApplicationSchema.partial().extend({
+  status: CreateApplicationSchema.shape.status.unwrap().optional(),
+  source: CreateApplicationSchema.shape.source.unwrap().optional(),
+  source_metadata: CreateApplicationSchema.shape.source_metadata.unwrap().optional(),
+  added: CreateApplicationSchema.shape.added.unwrap().optional(),
+  application_type: z.preprocess(
+    value => (value === '' || value === null ? 'cold_strategic' : value),
+    ApplicationTypeSchema.optional(),
+  ),
+});
 
 export const CreateContactSchema = z.object({
-  application_id: z.string().uuid().nullable().optional(),
+  application_id: z.guid().nullable().optional(),
   first_name: z.string().min(1, 'First name is required').max(MAX_FIRST_NAME_LENGTH),
   last_name: z.string().min(1, 'Last name is required').max(MAX_LAST_NAME_LENGTH),
   contact_type: ContactTypeSchema,
@@ -258,14 +278,14 @@ export const CreateContactSchema = z.object({
 export const UpdateContactSchema = CreateContactSchema.partial();
 
 export const CreateContactInteractionSchema = z.object({
-  contact_id: z.string().uuid(),
+  contact_id: z.guid(),
   purpose: ContactInteractionTypeSchema,
   body: z.string().max(MAX_INTERACTION_BODY_LENGTH).nullable().optional(),
   occurred_at: z.string().datetime().optional(),
 });
 
 export const CreateContactTemplateSchema = z.object({
-  contact_id: z.string().uuid(),
+  contact_id: z.guid(),
   name: z.string().min(1, 'Name is required').max(MAX_TEMPLATE_NAME_LENGTH),
   template_type: z.preprocess(
     v => (v === '' ? null : v),
@@ -277,8 +297,8 @@ export const CreateContactTemplateSchema = z.object({
 export const UpdateContactTemplateSchema = CreateContactTemplateSchema.partial();
 
 export const CreateApplicationContactSchema = z.object({
-  application_id: z.string().uuid(),
-  contact_id: z.string().uuid(),
+  application_id: z.guid(),
+  contact_id: z.guid(),
 });
 
 export const CreateTaskSchema = z.object({
@@ -287,15 +307,18 @@ export const CreateTaskSchema = z.object({
   priority: TaskPrioritySchema.default('medium'),
   status: TaskStatusSchema.default('open'),
   due_date: dateOrEmpty,
-  application_id: z.string().uuid().nullable().optional(),
-  contact_id: z.string().uuid().nullable().optional(),
+  application_id: z.guid().nullable().optional(),
+  contact_id: z.guid().nullable().optional(),
   notes: z.string().max(MAX_TASK_NOTES_LENGTH).nullable().optional(),
 });
 
-export const UpdateTaskSchema = CreateTaskSchema.partial();
+export const UpdateTaskSchema = CreateTaskSchema.partial().extend({
+  priority: CreateTaskSchema.shape.priority.unwrap().optional(),
+  status: CreateTaskSchema.shape.status.unwrap().optional(),
+});
 
 export const CreateInterviewSchema = z.object({
-  application_id: z.string().uuid(),
+  application_id: z.guid(),
   interview_type: InterviewTypeSchema,
   scheduled_at: z.string().datetime(),
   interviewer_names: z.string().max(MAX_INTERVIEWER_NAMES_LENGTH).nullable().optional(),
@@ -308,7 +331,9 @@ export const CreateInterviewSchema = z.object({
   ),
 });
 
-export const UpdateInterviewSchema = CreateInterviewSchema.partial();
+export const UpdateInterviewSchema = CreateInterviewSchema.partial().extend({
+  status: CreateInterviewSchema.shape.status.unwrap().optional(),
+});
 
 export const UpdateNotificationPreferencesSchema = z.object({
   enabled: z.boolean(),
@@ -349,6 +374,7 @@ export const UpdateCompanyWatchlistEntrySchema = CreateCompanyWatchlistEntrySche
     ats_type: AtsTypeSchema.nullable().optional(),
     ats_board_token: z.string().nullable().optional(),
     radar_enabled: z.boolean().optional(),
+    added: CreateCompanyWatchlistEntrySchema.shape.added.unwrap().optional(),
     source_tier: SourceTierSchema.optional(),
     source_name: z.string().nullable().optional(),
   });
@@ -356,13 +382,13 @@ export const UpdateCompanyWatchlistEntrySchema = CreateCompanyWatchlistEntrySche
 export const CreateApplicationEventSchema = z.object({
   event_type: ApplicationEventTypeSchema,
   body: z.string().max(MAX_INTERACTION_BODY_LENGTH).nullable().optional(),
-  contact_id: z.string().uuid().nullable().optional(),
+  contact_id: z.guid().nullable().optional(),
   occurred_at: z.string().datetime().optional(),
 });
 
 export const RadarSourceSchema = z.object({
-  id: z.string().uuid(),
-  user_id: z.string().uuid(),
+  id: z.guid(),
+  user_id: z.guid(),
   company_name: z.string().min(1).max(MAX_COMPANY_LENGTH),
   ats_type: AtsTypeSchema.nullable(),
   ats_board_token: z.string().nullable(),
@@ -373,9 +399,9 @@ export const RadarSourceSchema = z.object({
 });
 
 export const DiscoveredPostingSchema = z.object({
-  id: z.string().uuid(),
-  user_id: z.string().uuid(),
-  watchlist_id: z.string().uuid().nullable(),
+  id: z.guid(),
+  user_id: z.guid(),
+  watchlist_id: z.guid().nullable(),
   radar_source_id: z.string().nullable().optional(),
   company_name: z.string().min(1).max(MAX_COMPANY_LENGTH),
   external_job_id: z.string().min(1),
@@ -392,39 +418,44 @@ export const DiscoveredPostingSchema = z.object({
   source_tier: SourceTierSchema,
   first_seen_source: z.string().min(1),
   also_seen_on: z.array(z.unknown()),
-  source_first_seen_at: z.record(z.unknown()),
+  source_first_seen_at: z.record(z.string(), z.unknown()),
   validity_status: PostingValidityStatusSchema,
   last_validated_at: z.string().datetime().nullable(),
   validation_error: z.string().nullable(),
-  raw_payload: z.record(z.unknown()),
+  raw_payload: z.record(z.string(), z.unknown()),
   created_at: z.string().datetime(),
   updated_at: z.string().datetime(),
 });
 
 export const RadarCriteriaSchema = z.object({
-  user_id: z.string().uuid(),
+  user_id: z.guid(),
   title_terms: z.array(z.string().max(100)).default([]),
   field_terms: z.array(z.string().max(100)).default([]),
   include_keywords: z.array(z.string().max(100)),
   exclude_keywords: z.array(z.string().max(100)),
   seniority_terms: z.array(z.string().max(100)),
   location_terms: z.array(z.string().max(100)).default([]),
-  location_rules: z.array(z.enum(['remote_us', 'onsite'])),
+  location_rules: z.array(stringEnum(['remote_us', 'onsite'])),
   created_at: z.string().datetime(),
   updated_at: z.string().datetime(),
 });
 
 export const UpdateRadarCriteriaSchema = RadarCriteriaSchema
   .omit({ user_id: true, created_at: true, updated_at: true })
-  .partial();
+  .partial()
+  .extend({
+    title_terms: RadarCriteriaSchema.shape.title_terms.unwrap().optional(),
+    field_terms: RadarCriteriaSchema.shape.field_terms.unwrap().optional(),
+    location_terms: RadarCriteriaSchema.shape.location_terms.unwrap().optional(),
+  });
 
 // ============================================================
 // V2 Read Schemas
 // ============================================================
 
 export const ApplicationSchema = z.object({
-  id: z.string().uuid(),
-  user_id: z.string().uuid(),
+  id: z.guid(),
+  user_id: z.guid(),
   company: z.string().min(1).max(MAX_COMPANY_LENGTH),
   title: z.string().min(1).max(MAX_TITLE_LENGTH),
   industry: z.string().max(MAX_INDUSTRY_LENGTH).nullable(),
@@ -434,7 +465,7 @@ export const ApplicationSchema = z.object({
   status: ApplicationStatusSchema,
   application_type: ApplicationTypeSchema,
   source: ApplicationSourceSchema,
-  source_metadata: z.record(z.unknown()),
+  source_metadata: z.record(z.string(), z.unknown()),
   cover_letter: z.string().max(MAX_COVER_LETTER_LENGTH).nullable(),
   notes: z.string().max(MAX_NOTES_LENGTH).nullable(),
   pay: z.string().max(MAX_PAY_LENGTH).nullable(),
@@ -447,10 +478,10 @@ export const ApplicationSchema = z.object({
 });
 
 export const ContactSchema = z.object({
-  id: z.string().uuid(),
-  user_id: z.string().uuid(),
+  id: z.guid(),
+  user_id: z.guid(),
   contact_type: ContactTypeSchema,
-  application_id: z.string().uuid().nullable(),
+  application_id: z.guid().nullable(),
   company: z.string().max(MAX_COMPANY_LENGTH).nullable(),
   first_name: z.string().min(1).max(MAX_FIRST_NAME_LENGTH),
   last_name: z.string().min(1).max(MAX_LAST_NAME_LENGTH),
@@ -470,15 +501,15 @@ export const ContactSchema = z.object({
 });
 
 export const TaskSchema = z.object({
-  id: z.string().uuid(),
-  user_id: z.string().uuid(),
+  id: z.guid(),
+  user_id: z.guid(),
   title: z.string().min(1).max(MAX_TASK_TITLE_LENGTH),
   category: TaskCategorySchema,
   priority: TaskPrioritySchema,
   status: TaskStatusSchema,
   due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
-  application_id: z.string().uuid().nullable(),
-  contact_id: z.string().uuid().nullable(),
+  application_id: z.guid().nullable(),
+  contact_id: z.guid().nullable(),
   notes: z.string().max(MAX_TASK_NOTES_LENGTH).nullable(),
   is_auto_generated: z.boolean(),
   created_at: z.string().datetime(),
@@ -486,9 +517,9 @@ export const TaskSchema = z.object({
 });
 
 export const InterviewSchema = z.object({
-  id: z.string().uuid(),
-  user_id: z.string().uuid(),
-  application_id: z.string().uuid(),
+  id: z.guid(),
+  user_id: z.guid(),
+  application_id: z.guid(),
   interview_type: InterviewTypeSchema,
   scheduled_at: z.string().datetime(),
   interviewer_names: z.string().max(MAX_INTERVIEWER_NAMES_LENGTH).nullable(),
@@ -501,12 +532,12 @@ export const InterviewSchema = z.object({
 });
 
 export const ApplicationEventSchema = z.object({
-  id: z.string().uuid(),
-  application_id: z.string().uuid(),
-  user_id: z.string().uuid(),
+  id: z.guid(),
+  application_id: z.guid(),
+  user_id: z.guid(),
   event_type: ApplicationEventTypeSchema,
   body: z.string().max(MAX_INTERACTION_BODY_LENGTH).nullable(),
-  contact_id: z.string().uuid().nullable(),
+  contact_id: z.guid().nullable(),
   occurred_at: z.string().datetime(),
   created_at: z.string().datetime(),
 });

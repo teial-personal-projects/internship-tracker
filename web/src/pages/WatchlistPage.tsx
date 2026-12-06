@@ -148,6 +148,8 @@ function priorityMeta(priority: TaskPriority | null | undefined) {
   return PRIORITY_OPTIONS.find((option) => option.value === priority) ?? null;
 }
 
+const WATCHLIST_GRID = 'grid grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)_5rem_6rem_minmax(0,1fr)_minmax(0,1fr)_10rem] gap-3';
+
 function notesPreview(notes: string | null | undefined): string {
   if (!notes) return 'No notes yet';
   return notes;
@@ -294,7 +296,7 @@ function WatchlistRow({
   const sourceEnabled = isJobSearchEnabled && entry.radar_enabled;
 
   return (
-    <div className="grid min-w-[1380px] grid-cols-[minmax(220px,1.4fr)_140px_120px_140px_210px_minmax(220px,1.2fr)_250px] items-center gap-3 border-b px-3 py-3 last:border-b-0" style={{ borderColor: 'var(--line)' }}>
+    <div className={`${WATCHLIST_GRID} items-center border-b px-3 py-3 last:border-b-0`} style={{ borderColor: 'var(--line)' }}>
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <Building2 size={16} strokeWidth={1.75} style={{ color: 'var(--ink-3)' }} />
@@ -315,7 +317,7 @@ function WatchlistRow({
         )}
       </div>
 
-      <span className="w-fit rounded-full px-2 py-0.5 text-xs font-semibold" style={{ background: 'var(--soft)', color: 'var(--ink-2)' }}>
+      <span className="w-fit max-w-full wrap-anywhere rounded-full px-2 py-0.5 text-xs font-semibold" style={{ background: 'var(--soft)', color: 'var(--ink-2)' }}>
         {entry.industry || 'No industry'}
       </span>
 
@@ -343,7 +345,7 @@ function WatchlistRow({
         <RefreshStatus entry={entry} isRefreshing={isRefreshing} refreshResult={refreshResult} refreshError={refreshError} />
       </div>
 
-      <p className="truncate text-sm" style={{ color: entry.notes ? 'var(--ink-2)' : 'var(--ink-3)' }}>
+      <p className="min-w-0 wrap-anywhere whitespace-pre-wrap text-sm" style={{ color: entry.notes ? 'var(--ink-2)' : 'var(--ink-3)' }}>
         {notesPreview(entry.notes)}
       </p>
 
@@ -553,6 +555,7 @@ function WatchlistModal({ entry, isOpen, isLoading, onClose, onSubmit }: Watchli
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm" />
         <Dialog.Content className="app-modal-content">
+          <Dialog.Description className="sr-only">Manage company details, notes, and job discovery settings.</Dialog.Description>
           <div className="flex items-center justify-between border-b px-6 py-4" style={{ background: 'var(--soft)', borderColor: 'var(--line)' }}>
             <Dialog.Title className="text-base font-bold" style={{ color: 'var(--ink)' }}>
               {entry ? 'Edit Company' : 'Add Company'}
@@ -946,8 +949,8 @@ export function WatchlistWorkspace({ embedded = false }: WatchlistWorkspaceProps
           </section>
         ) : (
           <>
-            <section className="hidden overflow-x-auto rounded-lg border bg-white md:block" style={{ borderColor: 'var(--line)' }}>
-              <div className="grid min-w-[1380px] grid-cols-[minmax(220px,1.4fr)_140px_120px_140px_210px_minmax(220px,1.2fr)_250px] gap-3 border-b px-3 py-2 text-xs font-bold uppercase tracking-wider" style={{ borderColor: 'var(--line)', color: 'var(--ink-3)' }}>
+            <section className="hidden rounded-lg border bg-white lg:block" style={{ borderColor: 'var(--line)' }}>
+              <div className={`${WATCHLIST_GRID} border-b px-3 py-2 text-xs font-bold uppercase tracking-wider`} style={{ borderColor: 'var(--line)', color: 'var(--ink-3)' }}>
                 <span>Company</span>
                 <span>Industry</span>
                 <span>Priority</span>
@@ -971,7 +974,7 @@ export function WatchlistWorkspace({ embedded = false }: WatchlistWorkspaceProps
               ))}
             </section>
 
-            <section className="grid gap-3 md:hidden">
+            <section className="grid gap-3 lg:hidden">
               {sortedEntries.map((entry) => (
                 <WatchlistCard
                   key={entry.id}

@@ -129,10 +129,10 @@ router.post('/', requireAuth, validateBody(CreateContactSchema), async (req: Req
 });
 
 // GET /api/contacts/:id/interactions
-router.get('/:id/interactions', requireAuth, async (req: Request, res, next) => {
+router.get('/:id/interactions', requireAuth, async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id } = req.params;
 
     const { ownership } = await getOwnedContact(db, id, user.id);
@@ -159,10 +159,10 @@ router.get('/:id/interactions', requireAuth, async (req: Request, res, next) => 
 });
 
 // POST /api/contacts/:id/interactions
-router.post('/:id/interactions', requireAuth, validateBody(CreateContactInteractionBodySchema), async (req: Request, res, next) => {
+router.post('/:id/interactions', requireAuth, validateBody(CreateContactInteractionBodySchema), async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id } = req.params;
 
     const { ownership } = await getOwnedContact(db, id, user.id);
@@ -195,10 +195,10 @@ router.post('/:id/interactions', requireAuth, validateBody(CreateContactInteract
 });
 
 // POST /api/contacts/:id/templates
-router.get('/:id/templates', requireAuth, async (req: Request, res, next) => {
+router.get('/:id/templates', requireAuth, async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id } = req.params;
 
     const { ownership } = await getOwnedContact(db, id, user.id);
@@ -225,10 +225,10 @@ router.get('/:id/templates', requireAuth, async (req: Request, res, next) => {
   }
 });
 
-router.post('/:id/templates', requireAuth, validateBody(CreateContactTemplateBodySchema), async (req: Request, res, next) => {
+router.post('/:id/templates', requireAuth, validateBody(CreateContactTemplateBodySchema), async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id } = req.params;
 
     const { ownership } = await getOwnedContact(db, id, user.id);
@@ -255,10 +255,10 @@ router.post('/:id/templates', requireAuth, validateBody(CreateContactTemplateBod
 });
 
 // PATCH /api/contacts/:id/templates/:tid
-router.patch('/:id/templates/:tid', requireAuth, validateBody(UpdateContactTemplateBodySchema), async (req: Request, res, next) => {
+router.patch('/:id/templates/:tid', requireAuth, validateBody(UpdateContactTemplateBodySchema), async (req: Request<{ id: string; tid: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id, tid } = req.params;
 
     const { ownership } = await getOwnedContact(db, id, user.id);
@@ -292,10 +292,10 @@ router.patch('/:id/templates/:tid', requireAuth, validateBody(UpdateContactTempl
 });
 
 // DELETE /api/contacts/:id/templates/:tid
-router.delete('/:id/templates/:tid', requireAuth, async (req: Request, res, next) => {
+router.delete('/:id/templates/:tid', requireAuth, async (req: Request<{ id: string; tid: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id, tid } = req.params;
 
     const { ownership } = await getOwnedContact(db, id, user.id);
@@ -323,10 +323,10 @@ router.delete('/:id/templates/:tid', requireAuth, async (req: Request, res, next
 });
 
 // GET /api/contacts/:id
-router.get('/:id', requireAuth, async (req: Request, res, next) => {
+router.get('/:id', requireAuth, async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id } = req.params;
 
     const { contact, ownership } = await getOwnedContact(db, id, user.id);
@@ -342,10 +342,10 @@ router.get('/:id', requireAuth, async (req: Request, res, next) => {
 });
 
 // PATCH /api/contacts/:id
-router.patch('/:id', requireAuth, validateBody(UpdateContactSchema), async (req: Request, res, next) => {
+router.patch('/:id', requireAuth, validateBody(UpdateContactSchema), async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id } = req.params;
 
     const { contact, ownership } = await getOwnedContact(db, id, user.id);
@@ -383,10 +383,10 @@ router.patch('/:id', requireAuth, validateBody(UpdateContactSchema), async (req:
 });
 
 // DELETE /api/contacts/:id
-router.delete('/:id', requireAuth, async (req: Request, res, next) => {
+router.delete('/:id', requireAuth, async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id } = req.params;
 
     const { ownership } = await getOwnedContact(db, id, user.id);

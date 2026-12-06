@@ -2,7 +2,7 @@ import type { Request, Response, NextFunction } from 'express';
 import { supabaseAdmin } from '../lib/supabase';
 import type { User } from '@supabase/supabase-js';
 
-export interface AuthRequest extends Request {
+export interface AuthRequest<Params = Request['params']> extends Request<Params> {
   user: User;
 }
 

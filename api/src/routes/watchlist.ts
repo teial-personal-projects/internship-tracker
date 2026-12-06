@@ -115,10 +115,10 @@ router.post('/', requireAuth, validateBody(CreateCompanyWatchlistEntrySchema), a
 });
 
 // GET /api/watchlist/:id
-router.get('/:id', requireAuth, async (req: Request, res, next) => {
+router.get('/:id', requireAuth, async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { entry, ownership } = await getOwnedWatchlistEntry(db, req.params.id, user.id);
 
     if (ownership !== 'ok') {
@@ -133,10 +133,10 @@ router.get('/:id', requireAuth, async (req: Request, res, next) => {
 });
 
 // PATCH /api/watchlist/:id
-router.patch('/:id', requireAuth, validateBody(UpdateCompanyWatchlistEntrySchema), async (req: Request, res, next) => {
+router.patch('/:id', requireAuth, validateBody(UpdateCompanyWatchlistEntrySchema), async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id } = req.params;
     const ownership = await getOwnedWatchlistEntry(db, id, user.id);
 
@@ -165,10 +165,10 @@ router.patch('/:id', requireAuth, validateBody(UpdateCompanyWatchlistEntrySchema
 });
 
 // DELETE /api/watchlist/:id
-router.delete('/:id', requireAuth, async (req: Request, res, next) => {
+router.delete('/:id', requireAuth, async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id } = req.params;
     const { ownership } = await getOwnedWatchlistEntry(db, id, user.id);
 
@@ -194,10 +194,10 @@ router.delete('/:id', requireAuth, async (req: Request, res, next) => {
 });
 
 // POST /api/watchlist/:id/promote
-router.post('/:id/promote', requireAuth, async (req: Request, res, next) => {
+router.post('/:id/promote', requireAuth, async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id } = req.params;
     const { entry, ownership } = await getOwnedWatchlistEntry(db, id, user.id);
 

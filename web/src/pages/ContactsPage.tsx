@@ -16,6 +16,8 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 
+const EMPTY_APPLICATIONS: Application[] = [];
+
 export function ContactsPage() {
   const [searchParams] = useSearchParams();
   const applicationId = searchParams.get('application_id');
@@ -43,7 +45,7 @@ export function ContactsPage() {
   const createContact = useCreateContact();
   const updateContact = useUpdateContact();
   const deleteContact = useDeleteContact();
-  const applications = applicationsData?.data ?? [];
+  const applications = applicationsData?.data ?? EMPTY_APPLICATIONS;
 
   const applicationById = useMemo(
     () => new Map(applications.map((item) => [item.id, item])),

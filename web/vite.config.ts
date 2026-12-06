@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { resolve } from 'path';
 import { readFileSync } from 'fs';
 
-const version = readFileSync(resolve(__dirname, '../version.txt'), 'utf-8').trim();
+const version = readFileSync(resolve(import.meta.dirname, '../version.txt'), 'utf-8').trim();
 
 export default defineConfig({
   define: {
@@ -13,8 +13,8 @@ export default defineConfig({
   plugins: [tailwindcss(), react()],
   resolve: {
     alias: {
-      '@': resolve(__dirname, 'src'),
-      '@shared': resolve(__dirname, '../shared/src'),
+      '@': resolve(import.meta.dirname, 'src'),
+      '@shared': resolve(import.meta.dirname, '../shared/src'),
     },
   },
   server: {

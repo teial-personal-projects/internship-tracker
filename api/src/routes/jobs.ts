@@ -61,7 +61,7 @@ router.post('/', requireAuth, validateBody(CreateJobSchema), async (req: Request
 });
 
 // PATCH /api/jobs/:id
-router.patch('/:id', requireAuth, validateBody(UpdateJobSchema), async (req: Request, res, next) => {
+router.patch('/:id', requireAuth, validateBody(UpdateJobSchema), async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
     const { id } = req.params;
@@ -93,7 +93,7 @@ router.patch('/:id', requireAuth, validateBody(UpdateJobSchema), async (req: Req
 });
 
 // DELETE /api/jobs/:id
-router.delete('/:id', requireAuth, async (req: Request, res, next) => {
+router.delete('/:id', requireAuth, async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
     const { id } = req.params;

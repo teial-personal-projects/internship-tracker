@@ -7,6 +7,7 @@ const version = readFileSync(resolve(__dirname, '../../version.txt'), 'utf-8').t
 const port = Number(process.env.PORT) || 8080;
 const app = createApp(version);
 
-app.listen(port, () => {
+app.listen(port, (error) => {
+  if (error) throw error;
   console.log(`API v${version} running on http://localhost:${port}`);
 });

@@ -14,6 +14,6 @@
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
-    "markdownlint-cli": "^0.48.0"
+    "markdownlint-cli": "^0.50.1"
   }
 }
