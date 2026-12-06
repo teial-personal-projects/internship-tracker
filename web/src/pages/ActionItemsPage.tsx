@@ -281,6 +281,7 @@ function TaskModal({ task, isLoading, applications, contacts, onClose, onSubmit 
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40" />
         <Dialog.Content className="app-modal-content">
+          <Dialog.Description className="sr-only">Set the task details, priority, due date, and notes.</Dialog.Description>
           <div className="flex items-center justify-between border-b px-6 py-4" style={{ background: 'var(--soft)', borderColor: 'var(--line)' }}>
             <Dialog.Title className="text-base font-bold" style={{ color: 'var(--ink)' }}>{task ? 'Edit Task' : 'Add Task'}</Dialog.Title>
             <Dialog.Close asChild>
