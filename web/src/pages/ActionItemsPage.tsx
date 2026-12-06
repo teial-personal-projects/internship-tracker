@@ -356,6 +356,8 @@ function TaskModal({ task, isLoading, applications, contacts, onClose, onSubmit 
   );
 }
 
+const EMPTY_APPLICATIONS: Application[] = [];
+
 export function ActionItemsPage() {
   const [category, setCategory] = useState('');
   const [priority, setPriority] = useState('');
@@ -383,7 +385,7 @@ export function ActionItemsPage() {
   const createTask = useCreateTask();
   const updateTask = useUpdateTask();
   const deleteTask = useDeleteTask();
-  const applications = applicationsData?.data ?? [];
+  const applications = applicationsData?.data ?? EMPTY_APPLICATIONS;
 
   const applicationById = useMemo(
     () => new Map(applications.map((application) => [application.id, application])),
