@@ -465,10 +465,10 @@ router.get('/postings', requireAuth, async (req: Request, res, next) => {
 });
 
 // PATCH /api/radar/postings/:id
-router.patch('/postings/:id', requireAuth, validateBody(UpdatePostingStatusSchema), async (req: Request, res, next) => {
+router.patch('/postings/:id', requireAuth, validateBody(UpdatePostingStatusSchema), async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id } = req.params;
 
     const { posting, ownership } = await getOwnedPosting(db, id, user.id);
@@ -505,10 +505,10 @@ router.patch('/postings/:id', requireAuth, validateBody(UpdatePostingStatusSchem
 });
 
 // POST /api/radar/sources/:watchlistId/refresh
-router.post('/sources/:watchlistId/refresh', requireAuth, async (req: Request, res, next) => {
+router.post('/sources/:watchlistId/refresh', requireAuth, async (req: Request<{ watchlistId: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { watchlistId } = req.params;
 
     const { data: entry, error: entryError } = await db

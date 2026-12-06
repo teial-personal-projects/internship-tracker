@@ -181,10 +181,10 @@ router.post('/', requireAuth, validateBody(CreateTaskSchema), async (req: Reques
 });
 
 // GET /api/tasks/:id
-router.get('/:id', requireAuth, async (req: Request, res, next) => {
+router.get('/:id', requireAuth, async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id } = req.params;
 
     const { task, ownership } = await getOwnedTask(db, id, user.id);
@@ -200,10 +200,10 @@ router.get('/:id', requireAuth, async (req: Request, res, next) => {
 });
 
 // PATCH /api/tasks/:id
-router.patch('/:id', requireAuth, validateBody(UpdateTaskBodySchema), async (req: Request, res, next) => {
+router.patch('/:id', requireAuth, validateBody(UpdateTaskBodySchema), async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id } = req.params;
 
     const { ownership } = await getOwnedTask(db, id, user.id);
@@ -233,10 +233,10 @@ router.patch('/:id', requireAuth, validateBody(UpdateTaskBodySchema), async (req
 });
 
 // DELETE /api/tasks/:id
-router.delete('/:id', requireAuth, async (req: Request, res, next) => {
+router.delete('/:id', requireAuth, async (req: Request<{ id: string }>, res, next) => {
   try {
     const db = createUserClient(req);
-    const user = (req as AuthRequest).user;
+    const user = (req as AuthRequest<typeof req.params>).user;
     const { id } = req.params;
 
     const { ownership } = await getOwnedTask(db, id, user.id);
