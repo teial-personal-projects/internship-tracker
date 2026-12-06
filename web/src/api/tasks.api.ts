@@ -49,3 +49,7 @@ export async function updateTask(id: string, input: UpdateTaskInput): Promise<Ta
   const { data } = await apiClient.patch<{ data: Task }>(`/tasks/${id}`, input);
   return data.data;
 }
+
+export async function deleteTask(id: string): Promise<void> {
+  await apiClient.delete(`/tasks/${id}`);
+}

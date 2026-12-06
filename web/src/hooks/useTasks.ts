@@ -52,3 +52,16 @@ export function useUpdateTask() {
     },
   });
 }
+
+export function useDeleteTask() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: tasksApi.deleteTask,
+    onSuccess: async () => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: taskKeys.all }),
+        qc.invalidateQueries({ queryKey: todayKeys.all }),
+      ]);
+    },
+  });
+}

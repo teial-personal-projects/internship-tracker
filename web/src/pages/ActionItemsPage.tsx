@@ -1,5 +1,6 @@
+import * as AlertDialog from '@radix-ui/react-alert-dialog';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Check, ClipboardList, Plus, X } from 'lucide-react';
+import { Check, ClipboardList, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { toast } from 'sonner';
@@ -8,7 +9,7 @@ import { ApplicationTypeBadge } from '@/components/ApplicationTypeBadge';
 import { Spinner } from '@/components/Spinner';
 import { useApplications } from '@/hooks/useApplications';
 import { useContacts } from '@/hooks/useContacts';
-import { useCreateTask, useTasks, useUpdateTask } from '@/hooks/useTasks';
+import { useCreateTask, useDeleteTask, useTasks, useUpdateTask } from '@/hooks/useTasks';
 import { formatDate, todayStr } from '@/lib/dateUtils';
 import type { Contact } from '@/api/contacts.api';
 import type { Task } from '@/api/tasks.api';
@@ -104,14 +105,16 @@ export function getRecentDoneTasks(tasks: Task[], limit = RECENT_DONE_LIMIT): Ta
 }
 
 interface TaskRowProps {
+  onDelete: (task: Task) => void;
   task: Task;
   application?: Application;
   contact?: Contact;
   isUpdating: boolean;
   onComplete: (task: Task) => void;
+  onEdit: (task: Task) => void;
 }
 
-function TaskRow({ task, application, contact, isUpdating, onComplete }: TaskRowProps) {
+function TaskRow({ task, application, contact, isUpdating, onComplete, onEdit, onDelete }: TaskRowProps) {
   const priority = priorityMeta(task.priority);
   const days = daysUntil(task.due_date);
   const isPastDue = task.status === 'open' && days !== null && days < 0;
@@ -133,6 +136,12 @@ function TaskRow({ task, application, contact, isUpdating, onComplete }: TaskRow
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: priority.color }} />
           <p className="truncate text-sm font-semibold" style={{ color: 'var(--ink)' }}>{task.title}</p>
+          <button type="button" className="btn-outline shrink-0 p-1.5" aria-label={`Edit ${task.title}`} onClick={() => onEdit(task)}>
+            <Pencil size={14} />
+          </button>
+          <button type="button" className="btn-ghost shrink-0 p-1.5 text-red-600" aria-label={`Delete ${task.title}`} onClick={() => onDelete(task)}>
+            <Trash2 size={14} />
+          </button>
         </div>
         <p className="mt-1 truncate text-xs" style={{ color: 'var(--ink-3)' }}>
           {contact ? `${contact.first_name} ${contact.last_name}` : task.is_auto_generated ? 'Auto-generated' : 'Manual'}
@@ -172,6 +181,7 @@ function TaskRow({ task, application, contact, isUpdating, onComplete }: TaskRow
 }
 
 interface TaskSectionProps {
+  onDelete: (task: Task) => void;
   title: string;
   tasks: Task[];
   groupMode: GroupMode;
@@ -179,6 +189,7 @@ interface TaskSectionProps {
   contactById: Map<string, Contact>;
   updatingId: string | null;
   onComplete: (task: Task) => void;
+  onEdit: (task: Task) => void;
 }
 
 function TaskSection({
@@ -189,6 +200,8 @@ function TaskSection({
   contactById,
   updatingId,
   onComplete,
+  onEdit,
+  onDelete,
 }: TaskSectionProps) {
   return (
     <section className="rounded-lg border bg-white" style={{ borderColor: 'var(--line)' }}>
@@ -213,6 +226,8 @@ function TaskSection({
                 contact={task.contact_id ? contactById.get(task.contact_id) : undefined}
                 isUpdating={updatingId === task.id}
                 onComplete={onComplete}
+                onEdit={onEdit}
+                onDelete={onDelete}
               />
             ))}
           </div>
@@ -223,7 +238,7 @@ function TaskSection({
 }
 
 interface TaskModalProps {
-  isOpen: boolean;
+  task: Task | null;
   isLoading: boolean;
   applications: Application[];
   contacts: Contact[];
@@ -232,7 +247,6 @@ interface TaskModalProps {
     title: string;
     category: TaskCategory;
     priority: TaskPriority;
-    status: TaskStatus;
     due_date: string | null;
     application_id: string | null;
     contact_id: string | null;
@@ -240,14 +254,14 @@ interface TaskModalProps {
   }) => void;
 }
 
-function TaskModal({ isOpen, isLoading, applications, contacts, onClose, onSubmit }: TaskModalProps) {
-  const [title, setTitle] = useState('');
-  const [category, setCategory] = useState<TaskCategory>('application');
-  const [priority, setPriority] = useState<TaskPriority>('medium');
-  const [dueDate, setDueDate] = useState('');
-  const [applicationId, setApplicationId] = useState('');
-  const [contactId, setContactId] = useState('');
-  const [notes, setNotes] = useState('');
+function TaskModal({ task, isLoading, applications, contacts, onClose, onSubmit }: TaskModalProps) {
+  const [title, setTitle] = useState(task?.title ?? '');
+  const [category, setCategory] = useState<TaskCategory>(task?.category ?? 'application');
+  const [priority, setPriority] = useState<TaskPriority>(task?.priority ?? 'medium');
+  const [dueDate, setDueDate] = useState(task?.due_date ?? '');
+  const [applicationId, setApplicationId] = useState(task?.application_id ?? '');
+  const [contactId, setContactId] = useState(task?.contact_id ?? '');
+  const [notes, setNotes] = useState(task?.notes ?? '');
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -255,7 +269,6 @@ function TaskModal({ isOpen, isLoading, applications, contacts, onClose, onSubmi
       title: title.trim(),
       category,
       priority,
-      status: 'open',
       due_date: dueDate || null,
       application_id: applicationId || null,
       contact_id: contactId || null,
@@ -264,12 +277,12 @@ function TaskModal({ isOpen, isLoading, applications, contacts, onClose, onSubmi
   }
 
   return (
-    <Dialog.Root open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40" />
         <Dialog.Content className="app-modal-content">
           <div className="flex items-center justify-between border-b px-6 py-4" style={{ background: 'var(--soft)', borderColor: 'var(--line)' }}>
-            <Dialog.Title className="text-base font-bold" style={{ color: 'var(--ink)' }}>Add Task</Dialog.Title>
+            <Dialog.Title className="text-base font-bold" style={{ color: 'var(--ink)' }}>{task ? 'Edit Task' : 'Add Task'}</Dialog.Title>
             <Dialog.Close asChild>
               <button type="button" aria-label="Close" className="rounded p-1 hover:bg-black/10">
                 <X size={18} />
@@ -281,12 +294,12 @@ function TaskModal({ isOpen, isLoading, applications, contacts, onClose, onSubmi
             <div className="grid flex-1 grid-cols-1 gap-4 overflow-y-auto px-6 py-5 sm:grid-cols-2">
               <label className="sm:col-span-2">
                 <span className="field-label">Title</span>
-                <input className="field-input" value={title} onChange={(event) => setTitle(event.target.value)} required />
+                <input className="field-input" value={title} onChange={(event) => setTitle(event.target.value)} disabled={!!task} required />
               </label>
 
               <label>
                 <span className="field-label">Category</span>
-                <select className="field-select" value={category} onChange={(event) => setCategory(event.target.value as TaskCategory)}>
+                <select className="field-select" value={category} onChange={(event) => setCategory(event.target.value as TaskCategory)} disabled={!!task}>
                   {CATEGORIES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                 </select>
               </label>
@@ -305,7 +318,7 @@ function TaskModal({ isOpen, isLoading, applications, contacts, onClose, onSubmi
 
               <label>
                 <span className="field-label">Application</span>
-                <select className="field-select" value={applicationId} onChange={(event) => setApplicationId(event.target.value)}>
+                <select className="field-select" value={applicationId} onChange={(event) => setApplicationId(event.target.value)} disabled={!!task}>
                   <option value="">Unlinked</option>
                   {applications.map((application) => (
                     <option key={application.id} value={application.id}>{application.company} - {application.title}</option>
@@ -315,7 +328,7 @@ function TaskModal({ isOpen, isLoading, applications, contacts, onClose, onSubmi
 
               <label>
                 <span className="field-label">Contact</span>
-                <select className="field-select" value={contactId} onChange={(event) => setContactId(event.target.value)}>
+                <select className="field-select" value={contactId} onChange={(event) => setContactId(event.target.value)} disabled={!!task}>
                   <option value="">Unlinked</option>
                   {contacts.map((contact) => (
                     <option key={contact.id} value={contact.id}>{contact.first_name} {contact.last_name}</option>
@@ -332,7 +345,7 @@ function TaskModal({ isOpen, isLoading, applications, contacts, onClose, onSubmi
             <div className="flex justify-end gap-3 border-t px-6 py-4" style={{ borderColor: 'var(--line)' }}>
               <button type="button" className="btn-outline px-4 py-2 text-sm" onClick={onClose}>Cancel</button>
               <button type="submit" className="btn-primary px-4 py-2 text-sm" disabled={isLoading}>
-                {isLoading ? 'Adding...' : 'Add Task'}
+                {isLoading ? 'Saving...' : task ? 'Save Changes' : 'Add Task'}
               </button>
             </div>
           </form>
@@ -349,6 +362,8 @@ export function ActionItemsPage() {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [groupMode, setGroupMode] = useState<GroupMode>('company');
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [showRecentDone, setShowRecentDone] = useState(false);
@@ -366,6 +381,7 @@ export function ActionItemsPage() {
   const { data: contacts = [] } = useContacts();
   const createTask = useCreateTask();
   const updateTask = useUpdateTask();
+  const deleteTask = useDeleteTask();
   const applications = applicationsData?.data ?? [];
 
   const applicationById = useMemo(
@@ -393,13 +409,35 @@ export function ActionItemsPage() {
     }
   }
 
-  async function handleCreateTask(input: Parameters<TaskModalProps['onSubmit']>[0]) {
+  function closeTaskModal() {
+    setEditingTask(null);
+    setIsModalOpen(false);
+  }
+
+  async function handleSaveTask(input: Parameters<TaskModalProps['onSubmit']>[0]) {
     try {
-      await createTask.mutateAsync(input);
-      toast.success('Task added');
-      setIsModalOpen(false);
+      if (editingTask) {
+        const { priority, due_date, notes } = input;
+        await updateTask.mutateAsync({ id: editingTask.id, data: { priority, due_date, notes } });
+        toast.success('Task updated');
+      } else {
+        await createTask.mutateAsync({ ...input, status: 'open' });
+        toast.success('Task added');
+      }
+      closeTaskModal();
     } catch {
-      toast.error('Could not add task');
+      toast.error(editingTask ? 'Could not update task' : 'Could not add task');
+    }
+  }
+
+  async function handleDeleteTask() {
+    if (!taskToDelete || deleteTask.isPending) return;
+    try {
+      await deleteTask.mutateAsync(taskToDelete.id);
+      setTaskToDelete(null);
+      toast.success('Task deleted');
+    } catch {
+      toast.error('Could not delete task');
     }
   }
 
@@ -485,6 +523,8 @@ export function ActionItemsPage() {
                 contactById={contactById}
                 updatingId={updatingId}
                 onComplete={handleComplete}
+                onEdit={setEditingTask}
+                onDelete={setTaskToDelete}
               />
               {doneTasks.length > 0 && (
                 <div className="flex justify-end">
@@ -506,6 +546,8 @@ export function ActionItemsPage() {
                   contactById={contactById}
                   updatingId={updatingId}
                   onComplete={handleComplete}
+                  onEdit={setEditingTask}
+                  onDelete={setTaskToDelete}
                 />
               )}
             </div>
@@ -513,14 +555,37 @@ export function ActionItemsPage() {
         </div>
       </main>
 
-      <TaskModal
-        isOpen={isModalOpen}
-        isLoading={createTask.isPending}
-        applications={applications}
-        contacts={contacts}
-        onClose={() => setIsModalOpen(false)}
-        onSubmit={handleCreateTask}
-      />
+      {(isModalOpen || editingTask) && (
+        <TaskModal
+          task={editingTask}
+          isLoading={editingTask ? updateTask.isPending : createTask.isPending}
+          applications={applications}
+          contacts={contacts}
+          onClose={closeTaskModal}
+          onSubmit={handleSaveTask}
+        />
+      )}
+      <AlertDialog.Root open={taskToDelete !== null} onOpenChange={(open) => {
+        if (!open && !deleteTask.isPending) setTaskToDelete(null);
+      }}>
+        <AlertDialog.Portal>
+          <AlertDialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
+          <AlertDialog.Content className="app-confirm-content">
+            <AlertDialog.Title className="text-lg font-bold">Delete task?</AlertDialog.Title>
+            <AlertDialog.Description className="mt-2 break-words text-sm">
+              Permanently delete “{taskToDelete?.title}”?
+            </AlertDialog.Description>
+            <div className="mt-5 flex justify-end gap-3">
+              <AlertDialog.Cancel asChild>
+                <button type="button" className="btn-outline px-4 py-2 text-sm" disabled={deleteTask.isPending}>Cancel</button>
+              </AlertDialog.Cancel>
+              <button type="button" className="btn-outline px-4 py-2 text-sm text-red-600" disabled={deleteTask.isPending} onClick={handleDeleteTask}>
+                {deleteTask.isPending ? 'Deleting...' : 'Delete Task'}
+              </button>
+            </div>
+          </AlertDialog.Content>
+        </AlertDialog.Portal>
+      </AlertDialog.Root>
     </div>
   );
 }
